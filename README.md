@@ -1,30 +1,47 @@
+# NumQuest
 
-  # Build Number Guessing Game
+A number guessing game I built with a proper global leaderboard, not just a local high-score list. You pick a difficulty, guess the number, and your score gets saved to a shared backend so it's visible to anyone else playing — not just stuck on your own device.
 
-  This is a code bundle for Build Number Guessing Game. The original project is available at https://www.figma.com/design/4pXhw4kFsOO6pUuHJ0i6V1/Build-Number-Guessing-Game.
+I wanted to go beyond "just a UI" for this one and actually wire up a real backend, so this has a small API behind it, a database, and the frontend keeps polling that API every few seconds so the leaderboard updates without anyone refreshing the page.
 
-  ## Running the code
+## What it does
 
-  Run `npm i` to install the dependencies.
+There are three difficulty levels — Easy (1–10), Medium (1–50), Hard (1–100) — each with its own scoring multiplier, so a hard win is worth more than an easy one even with the same number of attempts. Fewer guesses and higher difficulty means a better score.
 
-  Run `npm run dev` to start the development server.
+Besides the leaderboard, it also keeps track of your own stats on your device — average attempts per difficulty, best scores, total wins — so you can see if you're actually improving over time.
 
-  ## Real-time leaderboard
+If your internet drops or the server doesn't respond, it doesn't just break — it falls back to the last leaderboard it had saved and shows you it's offline, then syncs back up once it can reach the server again.
 
-  Scores are stored globally via a Supabase Edge Function (`supabase/functions/server`),
-  backed by the `kv_store_a368e811` table, and exposed at:
+## Built with
 
-  - `GET /make-server-a368e811/leaderboard` — list all scores (optionally `?difficulty=easy|medium|hard`)
-  - `POST /make-server-a368e811/leaderboard` — submit `{ username, difficulty, attempts, rangeMax, score }`
+- React + TypeScript for the frontend
+- Vite for the dev server / build
+- Tailwind CSS for styling, plus some hand-written CSS animations (the particle background, glow effects, shake animation on wrong input, etc.)
+- shadcn/ui components where it made sense
+- Lucide for icons
+- A Deno + Hono backend (small serverless API) for the leaderboard endpoints
+- Supabase (Postgres) as the actual database storing the scores
 
-  The frontend (`src/app/lib/leaderboardApi.ts`) calls this function directly using the
-  project's public anon key from `utils/supabase/info.tsx` — no extra setup needed if you're
-  running this inside Figma Make, since the function deploys automatically.
+## Running it
 
-  While the Leaderboard screen is open, the app polls the endpoint every 4 seconds so new
-  scores from any player show up live (a pulsing "Live" indicator confirms this, and there's
-  a manual refresh button too). If the request fails — e.g. no network — the app falls back
-  to the last cached copy in `localStorage` and shows an "Offline" badge instead. A score
-  submitted while offline is shown right away with a "syncing…" tag and gets reconciled with
-  the server once the game can reach it again.
-  
+\`\`\`bash
+npm install
+npm run dev
+\`\`\`
+
+\`npm run build\` for a production build.
+
+The leaderboard talks to two endpoints on the backend (in \`supabase/functions/server\`):
+
+- \`GET /make-server-a368e811/leaderboard\` — pulls the current scores
+- \`POST /make-server-a368e811/leaderboard\` — submits a new one
+
+## Notes to self / things I'd still like to add
+
+- Right now the leaderboard just polls every 4 seconds instead of updating instantly — actual push-based realtime is possible with Supabase but needs a bit more setup
+- Would like accounts at some point so stats aren't tied to a single device
+- Maybe a daily/weekly reset for the leaderboard so it's not dominated by whoever played first
+
+---
+
+Built by KalaPlate — this is one of a few small projects I'm working through while learning web dev.
